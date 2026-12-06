@@ -205,9 +205,13 @@ public class PlayerController : MonoBehaviour
             nearest = hit.distance;
             groundY = hit.point.y;
         }
-        Vector3 position = animator.transform.position;
-        position.y += groundY + recoveryGroundClearance - lowest;
-        animator.transform.position = position;
+        float penetration = groundY + recoveryGroundClearance - lowest;
+        if (penetration > 0f)
+        {
+            Vector3 position = animator.transform.position;
+            position.y += penetration;
+            animator.transform.position = position;
+        }
     }
     private void SetSpeed(float value) { if (animator != null) animator.SetFloat(SpeedHash, value); }
     private void Play(string state) { if (animator != null && animator.isActiveAndEnabled) animator.CrossFadeInFixedTime(state, TransitionSeconds); }

@@ -18,17 +18,52 @@ public class ThirdPersonCamera : MonoBehaviour
     private void Start()
     {
         yaw = transform.eulerAngles.y;
+        LockCursor();
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus) ReleaseCursor();
+    }
+
+    private void OnDisable()
+    {
+        ReleaseCursor();
+    }
+
+    private static void LockCursor()
+    {
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+    }
+
+    private static void ReleaseCursor()
+    {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
     }
 
     private void LateUpdate()
     {
+        if (Keyboard.current != null &&
+            Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            ReleaseCursor();
+        }
+        else if (Cursor.lockState != CursorLockMode.Locked &&
+                 Mouse.current != null &&
+                 Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            LockCursor();
+        }
+
         if (target == null)
         {
             return;
         }
 
-        if (Mouse.current != null &&
-            Mouse.current.rightButton.isPressed)
+        if (Cursor.lockState == CursorLockMode.Locked &&
+            Mouse.current != null)
         {
             Vector2 mouseMovement =
                 Mouse.current.delta.ReadValue();
