@@ -13,6 +13,7 @@ public class PlayerController : MonoBehaviour
     public AnimationClip jumpingClip;
     public AnimationClip impactClip;
     public AnimationClip gettingUpClip;
+    [Min(1f)] public float gettingUpSpeed = 1.5f;
     [Tooltip("Small gap between the lowest animated body point and the contact surface.")]
     public float recoveryGroundClearance = 0f;
 
@@ -24,6 +25,7 @@ public class PlayerController : MonoBehaviour
     private float fallStartHeight;
     private int landingFrames;
     private Vector3 visualRestPosition;
+    private float animatorRestSpeed = 1f;
     private SkinnedMeshRenderer[] recoveryRenderers;
     private Mesh[] recoveryMeshes;
     private readonly List<Vector3> bakedVertices = new List<Vector3>();
@@ -43,6 +45,7 @@ public class PlayerController : MonoBehaviour
         if (animator == null || !animator.gameObject.activeInHierarchy)
             animator = GetComponentInChildren<Animator>();
         if (animator != null) animator.applyRootMotion = false;
+        if (animator != null) animatorRestSpeed = animator.speed;
         if (animator != null) visualRestPosition = animator.transform.localPosition;
         if (animator != null)
         {
@@ -59,8 +62,14 @@ public class PlayerController : MonoBehaviour
         foreach (Mesh mesh in recoveryMeshes) Destroy(mesh);
     }
 
+    private void OnDisable()
+    {
+        if (animator != null) animator.speed = animatorRestSpeed;
+    }
+
     public void BeginGravitySwitch()
     {
+        if (animator != null) animator.speed = animatorRestSpeed;
         gravitySwitchPending = true;
         airborneSince = -1f;
         landingFrames = 0;
@@ -77,12 +86,15 @@ public class PlayerController : MonoBehaviour
         if (phase == Phase.Impact && Time.time >= stateEndsAt)
         {
             phase = Phase.GettingUp;
-            stateEndsAt = Time.time + Duration(gettingUpClip) + TransitionSeconds;
+            float speed = Mathf.Max(1f, gettingUpSpeed);
+            stateEndsAt = Time.time + Duration(gettingUpClip) / speed + TransitionSeconds;
+            if (animator != null) animator.speed = animatorRestSpeed * speed;
             Play("Getting Up");
         }
         else if (phase == Phase.GettingUp && Time.time >= stateEndsAt)
         {
             phase = Phase.Locomotion;
+            if (animator != null) animator.speed = animatorRestSpeed;
             Play("Locomotion");
         }
 
@@ -180,6 +192,9 @@ public class PlayerController : MonoBehaviour
             animator.transform.localPosition = visualRestPosition;
             return;
         }
+        // Measure the pose from its fixed rest offset every frame so a previous
+        // correction cannot keep the body hovering above the landing surface.
+        animator.transform.localPosition = visualRestPosition;
         if (recoveryRenderers == null) return;
         float lowest = float.PositiveInfinity;
         for (int i = 0; i < recoveryRenderers.Length; i++)
@@ -205,13 +220,9 @@ public class PlayerController : MonoBehaviour
             nearest = hit.distance;
             groundY = hit.point.y;
         }
-        float penetration = groundY + recoveryGroundClearance - lowest;
-        if (penetration > 0f)
-        {
-            Vector3 position = animator.transform.position;
-            position.y += penetration;
-            animator.transform.position = position;
-        }
+        Vector3 position = animator.transform.position;
+        position.y += groundY + recoveryGroundClearance - lowest;
+        animator.transform.position = position;
     }
     private void SetSpeed(float value) { if (animator != null) animator.SetFloat(SpeedHash, value); }
     private void Play(string state) { if (animator != null && animator.isActiveAndEnabled) animator.CrossFadeInFixedTime(state, TransitionSeconds); }
