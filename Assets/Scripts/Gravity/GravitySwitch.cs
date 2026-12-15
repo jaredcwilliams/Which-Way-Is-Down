@@ -1,36 +1,22 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class GravitySwitch : MonoBehaviour
 {
+    public enum RotationDirection { Counterclockwise, Clockwise }
+
     [Header("References")]
-    public Transform player;
     public GravityController roomController;
 
     [Header("Interaction")]
     public float interactionRange = 2.5f;
 
-    private void Update()
-    {
-        if (player == null || roomController == null)
-        {
-            return;
-        }
+    [Header("Rotation")]
+    [Min(1f)] public float rotationDegrees = 90f;
+    [Tooltip("Direction viewed from the room's negative local Z side.")]
+    public RotationDirection direction = RotationDirection.Counterclockwise;
 
-        if (Keyboard.current == null)
-        {
-            return;
-        }
-
-        float distanceToPlayer =
-            Vector3.Distance(transform.position, player.position);
-
-        if (distanceToPlayer <= interactionRange &&
-            Keyboard.current.eKey.wasPressedThisFrame)
-        {
-            roomController.RotateRoom();
-        }
-    }
+    public float SignedDegrees => direction == RotationDirection.Clockwise
+        ? -rotationDegrees : rotationDegrees;
 
     private void OnDrawGizmosSelected()
     {
