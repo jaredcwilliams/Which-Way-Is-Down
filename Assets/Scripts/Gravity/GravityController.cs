@@ -16,8 +16,13 @@ public class GravityController : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current == null ||
-            (!Keyboard.current.eKey.wasPressedThisFrame && !Keyboard.current.gKey.wasPressedThisFrame)) return;
+        if (Keyboard.current == null) return;
+        if (Keyboard.current.gKey.wasPressedThisFrame)
+        {
+            RotateRoom();
+            return;
+        }
+        if (!Keyboard.current.eKey.wasPressedThisFrame) return;
 
         GravitySwitch nearest = null;
         float nearestDistance = float.PositiveInfinity;

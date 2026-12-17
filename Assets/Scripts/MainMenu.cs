@@ -50,6 +50,7 @@ public class MainMenu : MonoBehaviour
     private Color accent => theme.gravityAccent;
     private Font font;
     private RectTransform ornament;
+    private RectTransform gravityField;
     private RectTransform menuPanel;
     private RectTransform levelPanel;
 
@@ -89,6 +90,8 @@ public class MainMenu : MonoBehaviour
             ornament.localRotation = Quaternion.Euler(0, 0, Time.unscaledTime * theme.rotationSpeed);
             ornament.anchoredPosition = new Vector2(0, 60 + Mathf.Sin(Time.unscaledTime * 0.6f) * theme.floatDistance);
         }
+        if (gravityField != null)
+            gravityField.localRotation = Quaternion.Euler(0, 0, 18f - Time.unscaledTime * theme.rotationSpeed * 0.25f);
         if (levelPanel != null && levelPanel.gameObject.activeSelf && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             ShowLevels(false);
     }
@@ -113,6 +116,7 @@ public class MainMenu : MonoBehaviour
             artwork.sprite = theme.backgroundArtwork;
             artwork.raycastTarget = false;
         }
+        BuildGravityBackdrop(root);
         MakeLine(root, new Vector2(0.045f, 0.07f), new Vector2(0.955f, 0.07f), muted, 1);
         MakeLine(root, new Vector2(0.045f, 0.93f), new Vector2(0.955f, 0.93f), muted, 1);
         MakeLine(root, new Vector2(0.045f, 0.07f), new Vector2(0.045f, 0.93f), muted, 1);
@@ -215,6 +219,53 @@ public class MainMenu : MonoBehaviour
         return image;
     }
 
+    private void BuildGravityBackdrop(RectTransform root)
+    {
+        Color faint = new Color(muted.r, muted.g, muted.b, 0.18f);
+        Color faintAccent = new Color(accent.r, accent.g, accent.b, 0.24f);
+
+        gravityField = new GameObject("Rotating Gravity Field", typeof(RectTransform)).GetComponent<RectTransform>();
+        gravityField.SetParent(root, false);
+        gravityField.anchorMin = gravityField.anchorMax = new Vector2(0.77f, 0.53f);
+        gravityField.sizeDelta = Vector2.zero;
+        gravityField.anchoredPosition = Vector2.zero;
+        OutlineSquare(gravityField, 470f, faint, 2f);
+        OutlineSquare(gravityField, 340f, faintAccent, 2f);
+        OutlineSquare(gravityField, 210f, faint, 2f);
+
+        MakeLine(root, new Vector2(0.18f, 0.27f), new Vector2(0.18f, 0.76f), faint, 2f);
+        for (int i = 0; i < 4; i++)
+        {
+            Image block = Block("Falling Square", root, i == 2 ? faintAccent : faint,
+                new Vector2(0.18f, 0.70f - i * 0.12f), new Vector2(0.18f, 0.70f - i * 0.12f));
+            block.rectTransform.sizeDelta = Vector2.one * (16f + i * 5f);
+            block.rectTransform.localRotation = Quaternion.Euler(0, 0, 45f);
+            block.raycastTarget = false;
+        }
+        for (int i = 0; i < 2; i++)
+        {
+            Image arrow = Block("Gravity Direction", root, faintAccent,
+                new Vector2(0.18f, 0.25f), new Vector2(0.18f, 0.25f));
+            arrow.rectTransform.sizeDelta = new Vector2(26, 2);
+            arrow.rectTransform.anchoredPosition = new Vector2(i == 0 ? -9 : 9, 8);
+            arrow.rectTransform.localRotation = Quaternion.Euler(0, 0, i == 0 ? -45f : 45f);
+            arrow.raycastTarget = false;
+        }
+    }
+
+    private void OutlineSquare(Transform parent, float size, Color color, float thickness)
+    {
+        RectTransform square = new GameObject("Gravity Orbit", typeof(RectTransform)).GetComponent<RectTransform>();
+        square.SetParent(parent, false);
+        square.anchorMin = square.anchorMax = new Vector2(0.5f, 0.5f);
+        square.sizeDelta = Vector2.one * size;
+        square.anchoredPosition = Vector2.zero;
+        MakeLine(square, new Vector2(0, 0), new Vector2(1, 0), color, thickness);
+        MakeLine(square, new Vector2(1, 0), new Vector2(1, 1), color, thickness);
+        MakeLine(square, new Vector2(1, 1), new Vector2(0, 1), color, thickness);
+        MakeLine(square, new Vector2(0, 1), new Vector2(0, 0), color, thickness);
+    }
+
     private void MakeLine(Transform parent, Vector2 min, Vector2 max, Color color, float thickness)
     {
         Image line = Block("Border", parent, color, min, max);
@@ -243,6 +294,19 @@ public class MainMenu : MonoBehaviour
     private Button MenuButton(Transform parent, string caption, Vector2 min, Vector2 max, Action action)
     {
         Image image = Block(caption, parent, theme.button, min, max);
+        Color edge = new Color(muted.r, muted.g, muted.b, 0.7f);
+        MakeLine(image.transform, new Vector2(0.015f, 0.10f), new Vector2(0.985f, 0.10f), edge, 1f);
+        MakeLine(image.transform, new Vector2(0.015f, 0.90f), new Vector2(0.985f, 0.90f), edge, 1f);
+        MakeLine(image.transform, new Vector2(0.015f, 0.10f), new Vector2(0.015f, 0.90f), edge, 1f);
+        MakeLine(image.transform, new Vector2(0.985f, 0.10f), new Vector2(0.985f, 0.90f), edge, 1f);
+        MakeLine(image.transform, new Vector2(0.015f, 0.90f), new Vector2(0.12f, 0.90f), accent, 2f);
+        MakeLine(image.transform, new Vector2(0.015f, 0.63f), new Vector2(0.015f, 0.90f), accent, 2f);
+        MakeLine(image.transform, new Vector2(0.88f, 0.10f), new Vector2(0.985f, 0.10f), accent, 2f);
+        Image marker = Block("Gravity Marker", image.transform, accent,
+            new Vector2(0.08f, 0.5f), new Vector2(0.08f, 0.5f));
+        marker.rectTransform.sizeDelta = new Vector2(10, 10);
+        marker.rectTransform.localRotation = Quaternion.Euler(0, 0, 45f);
+        marker.raycastTarget = false;
         Button button = image.gameObject.AddComponent<Button>();
         ColorBlock colors = button.colors;
         colors.normalColor = Color.white;

@@ -164,12 +164,26 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
   levels:
-  - displayName: Level1
+  - displayName: Level 1
     scene: {fileID: 102900000, guid: b83c6ad88eaa41e5af3f9902c694c214, type: 3}
-    scenePath: Assets/Scenes/ContainmentFacilityPrototype.unity
-  - displayName: Level2
-    scene: {fileID: 102900000, guid: 5a99781355d61f14cb038e399fb6517c, type: 3}
-    scenePath: Assets/Scenes/GugaPlayerTest.unity
+    scenePath: Assets/Scenes/level_1.unity
+  - displayName: Level 2
+    scene: {fileID: 102900000, guid: 084cc7feb8204811b378daf81dc60e40, type: 3}
+    scenePath: Assets/Scenes/level_2.unity
+  - displayName: Level 3
+    scene: {fileID: 102900000, guid: ab6d1c4a87db040d4a903d530a54f0e5, type: 3}
+    scenePath: Assets/Scenes/level_3.unity
+  theme:
+    background: {r: 0.012, g: 0.018, b: 0.025, a: 1}
+    text: {r: 0.94, g: 0.97, b: 0.98, a: 1}
+    secondaryTextAndBorders: {r: 0.53, g: 0.61, b: 0.65, a: 1}
+    gravityAccent: {r: 1, g: 0.73, b: 0.03, a: 1}
+    button: {r: 0.07, g: 0.11, b: 0.13, a: 1}
+    backgroundArtwork: {fileID: 0}
+    artworkOpacity: 0.25
+    font: {fileID: 12800000, guid: 7d7654245e76c5e48b6bb19547b97c44, type: 3}
+    rotationSpeed: 3
+    floatDistance: 7
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -36,6 +36,7 @@ public class ObjectiveCube : MonoBehaviour
     private bool initialized;
     private bool playerInRange;
     private MaterialPropertyBlock propertyBlock;
+    private GUIStyle promptStyle;
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
     private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
 
@@ -84,9 +85,27 @@ public class ObjectiveCube : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!activated && playerInRange)
-            GUI.Box(new Rect((Screen.width - 220f) * 0.5f, Screen.height - 90f, 220f, 36f),
-                "Press E to activate");
+        if (activated || !playerInRange) return;
+        if (promptStyle == null)
+        {
+            promptStyle = new GUIStyle(GUI.skin.label);
+            promptStyle.font = Resources.Load<Font>("Orbitron-Medium");
+            promptStyle.fontSize = 18;
+            promptStyle.alignment = TextAnchor.MiddleCenter;
+            promptStyle.normal.textColor = Color.white;
+        }
+
+        Rect prompt = new Rect((Screen.width - 310f) * 0.5f, Screen.height - 98f, 310f, 48f);
+        Color previousColor = GUI.color;
+        GUI.color = new Color(0.07f, 0.11f, 0.13f, 0.92f);
+        GUI.DrawTexture(prompt, Texture2D.whiteTexture);
+        GUI.color = new Color(1f, 0.73f, 0.03f);
+        GUI.DrawTexture(new Rect(prompt.x, prompt.y, prompt.width, 2f), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(prompt.x, prompt.yMax - 2f, prompt.width, 2f), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(prompt.x, prompt.y, 2f, prompt.height), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(prompt.xMax - 2f, prompt.y, 2f, prompt.height), Texture2D.whiteTexture);
+        GUI.color = previousColor;
+        GUI.Label(prompt, "E  ACTIVATE OBJECTIVE", promptStyle);
     }
 
     public void Activate()
