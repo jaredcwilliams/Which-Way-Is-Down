@@ -6,7 +6,16 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 39cbf2a9e6684e658fd55ff27fa37bcd
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Scenes/ContainmentFacilityPrototype.unity
+    guid: b83c6ad88eaa41e5af3f9902c694c214
+  - enabled: 1
+    path: Assets/Scenes/GugaPlayerTest.unity
+    guid: 5a99781355d61f14cb038e399fb6517c
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

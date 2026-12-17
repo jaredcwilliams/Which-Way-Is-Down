@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 public class GravityController : MonoBehaviour
 {
     [Header("Room Rotation")]
+    [Tooltip("Fallback for calls to RotateRoom() without a switch. Switches use their own Rotation Degrees.")]
     public float rotationAmount = 90f;
     public float rotationDuration = 0.6f;
 
@@ -15,25 +16,39 @@ public class GravityController : MonoBehaviour
 
     private void Update()
     {
-        // Temporary test key, as in the existing prototype.
-        if (Keyboard.current != null &&
-            Keyboard.current.gKey.wasPressedThisFrame)
+        if (Keyboard.current == null ||
+            (!Keyboard.current.eKey.wasPressedThisFrame && !Keyboard.current.gKey.wasPressedThisFrame)) return;
+
+        GravitySwitch nearest = null;
+        float nearestDistance = float.PositiveInfinity;
+        foreach (GravitySwitch gravitySwitch in FindObjectsByType<GravitySwitch>(FindObjectsSortMode.None))
         {
-            RotateRoom();
+            if (!gravitySwitch.isActiveAndEnabled || gravitySwitch.roomController != this || player == null) continue;
+            float distance = Vector3.Distance(gravitySwitch.transform.position, player.position);
+            if (distance > gravitySwitch.interactionRange || distance >= nearestDistance) continue;
+            nearest = gravitySwitch;
+            nearestDistance = distance;
         }
+
+        if (nearest != null) RotateRoom(nearest.SignedDegrees);
     }
 
     public void RotateRoom()
     {
-        if (isRotating || player == null) return;
+        RotateRoom(rotationAmount);
+    }
+
+    public void RotateRoom(float degrees)
+    {
+        if (isRotating || player == null || Mathf.Approximately(degrees, 0f)) return;
 
         PlayerController playerController = player.GetComponent<PlayerController>();
         if (playerController != null && !playerController.CanSwitchGravity) return;
 
-        StartCoroutine(RotateRoomSmoothly());
+        StartCoroutine(RotateRoomSmoothly(degrees));
     }
 
-    private IEnumerator RotateRoomSmoothly()
+    private IEnumerator RotateRoomSmoothly(float degrees)
     {
         isRotating = true;
 
@@ -63,7 +78,7 @@ public class GravityController : MonoBehaviour
 
         Quaternion startingRotation = transform.rotation;
         Quaternion targetRotation =
-            startingRotation * Quaternion.Euler(0f, 0f, rotationAmount);
+            startingRotation * Quaternion.AngleAxis(degrees, Vector3.forward);
 
         Vector3 startingPlayerPosition = player.position;
         Vector3 offsetFromPivot =
@@ -79,11 +94,7 @@ public class GravityController : MonoBehaviour
             progress = Mathf.SmoothStep(0f, 1f, progress);
 
             ApplyRotation(
-                Quaternion.Slerp(
-                    startingRotation,
-                    targetRotation,
-                    progress
-                ),
+                startingRotation * Quaternion.AngleAxis(degrees * progress, Vector3.forward),
                 startingRotation,
                 offsetFromPivot
             );
