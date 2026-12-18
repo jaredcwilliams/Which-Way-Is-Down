@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 public class ThirdPersonCamera : MonoBehaviour
@@ -52,7 +53,8 @@ public class ThirdPersonCamera : MonoBehaviour
         }
         else if (Cursor.lockState != CursorLockMode.Locked &&
                  Mouse.current != null &&
-                 Mouse.current.leftButton.wasPressedThisFrame)
+                 Mouse.current.leftButton.wasPressedThisFrame &&
+                 (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
         {
             LockCursor();
         }

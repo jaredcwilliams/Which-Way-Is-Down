@@ -117,7 +117,7 @@ public class PlayerController : MonoBehaviour
 
         bool recovering = phase == Phase.Impact || phase == Phase.GettingUp;
         Vector2 input = Vector2.zero;
-        if (!recovering && Keyboard.current != null)
+        if (!recovering && Cursor.lockState == CursorLockMode.Locked && Keyboard.current != null)
         {
             if (Keyboard.current.wKey.isPressed) input.y += 1f;
             if (Keyboard.current.sKey.isPressed) input.y -= 1f;
@@ -137,7 +137,8 @@ public class PlayerController : MonoBehaviour
 
         bool groundedBefore = controller.isGrounded;
         if (groundedBefore && verticalSpeed < 0f) verticalSpeed = -2f;
-        bool jumped = !recovering && !gravitySwitchPending && groundedBefore &&
+        bool jumped = !recovering && Cursor.lockState == CursorLockMode.Locked &&
+            !gravitySwitchPending && groundedBefore &&
             Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
         if (jumped)
         {

@@ -39,8 +39,4 @@ public sealed class LevelObjectiveTracker : MonoBehaviour
         if (objectives.Contains(objective)) activatedCount++;
     }
 
-    private void OnGUI()
-    {
-        GUI.Box(new Rect(20, 20, 190, 36), $"OBJECTIVES  {ActivatedCount}/{TotalCount}");
-    }
 }

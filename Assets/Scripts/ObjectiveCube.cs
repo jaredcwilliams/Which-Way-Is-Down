@@ -75,7 +75,7 @@ public class ObjectiveCube : MonoBehaviour
 
     private void Update()
     {
-        if (activated) return;
+        if (activated || GameFlowUI.IsPaused || Cursor.lockState != CursorLockMode.Locked) return;
         if (player == null)
         {
             PlayerController controller = FindFirstObjectByType<PlayerController>();
@@ -89,7 +89,8 @@ public class ObjectiveCube : MonoBehaviour
 
     private void OnGUI()
     {
-        if (activated || !playerInRange) return;
+        if (activated || !playerInRange || GameFlowUI.IsPaused ||
+            Cursor.lockState != CursorLockMode.Locked) return;
         if (promptStyle == null)
         {
             promptStyle = new GUIStyle(GUI.skin.label);
