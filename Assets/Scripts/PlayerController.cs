@@ -17,7 +17,16 @@ public class PlayerController : MonoBehaviour
     [Tooltip("Small gap between the lowest animated body point and the contact surface.")]
     public float recoveryGroundClearance = 0f;
 
+    [Header("Sound Effects")]
+    [SerializeField] private AudioClip[] footsteps;
+    [SerializeField] private AudioClip hardLandingSound;
+    [SerializeField, Range(0f, 1f)] private float footstepVolume = 0.5f;
+    [SerializeField, Range(0f, 1f)] private float hardLandingVolume = 0.75f;
+
     private CharacterController controller;
+    private AudioSource soundEffects;
+    private int nextFootstep;
+    private float distanceUntilFootstep = FirstFootstepDistance;
     private float verticalSpeed;
     private float stateEndsAt;
     private bool gravitySwitchPending;
@@ -35,12 +44,19 @@ public class PlayerController : MonoBehaviour
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
     private static readonly int LocomotionHash = Animator.StringToHash("Locomotion");
     private const float TransitionSeconds = 0.08f;
+    private const float FirstFootstepDistance = 0.35f;
+    private const float FootstepDistance = 1.6f;
     private enum Phase { Locomotion, Jumping, Falling, Impact, GettingUp }
     public bool CanSwitchGravity => phase != Phase.Impact && phase != Phase.GettingUp;
 
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        if (hardLandingSound != null || (footsteps != null && footsteps.Length > 0))
+        {
+            soundEffects = gameObject.AddComponent<AudioSource>();
+            soundEffects.playOnAwake = false;
+        }
         if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
         if (animator == null || !animator.gameObject.activeInHierarchy)
             animator = GetComponentInChildren<Animator>();
@@ -64,6 +80,7 @@ public class PlayerController : MonoBehaviour
 
     private void OnDisable()
     {
+        distanceUntilFootstep = FirstFootstepDistance;
         if (animator != null) animator.speed = animatorRestSpeed;
     }
 
@@ -132,8 +149,21 @@ public class PlayerController : MonoBehaviour
         verticalSpeed += gravity * Time.deltaTime;
         Vector3 velocity = moveDirection * moveSpeed;
         velocity.y = verticalSpeed;
+        Vector3 positionBefore = transform.position;
         CollisionFlags collisions = controller.Move(velocity * Time.deltaTime);
         bool groundedNow = (collisions & CollisionFlags.Below) != 0 || controller.isGrounded;
+
+        if (phase == Phase.Locomotion && !gravitySwitchPending && groundedBefore && groundedNow &&
+            moveDirection.sqrMagnitude > 0.001f)
+        {
+            Vector3 displacement = transform.position - positionBefore;
+            displacement.y = 0f;
+            UpdateFootsteps(displacement.magnitude);
+        }
+        else
+        {
+            distanceUntilFootstep = FirstFootstepDistance;
+        }
 
         if (gravitySwitchPending && !groundedNow && phase != Phase.Falling)
         {
@@ -170,6 +200,8 @@ public class PlayerController : MonoBehaviour
                 stateEndsAt = Time.time + Duration(impactClip) + TransitionSeconds;
                 SetSpeed(0f);
                 Play("Falling Flat Impact");
+                if (soundEffects != null && hardLandingSound != null)
+                    soundEffects.PlayOneShot(hardLandingSound, hardLandingVolume);
             }
         }
         else if (phase == Phase.Jumping && groundedNow && Time.time >= stateEndsAt)
@@ -177,6 +209,19 @@ public class PlayerController : MonoBehaviour
             phase = Phase.Locomotion;
             Play("Locomotion");
         }
+    }
+
+    private void UpdateFootsteps(float distanceMoved)
+    {
+        if (distanceMoved <= 0f || soundEffects == null || footsteps == null || footsteps.Length == 0) return;
+
+        distanceUntilFootstep -= distanceMoved;
+        if (distanceUntilFootstep > 0f) return;
+
+        AudioClip clip = footsteps[nextFootstep];
+        nextFootstep = (nextFootstep + 1) % footsteps.Length;
+        distanceUntilFootstep = Mathf.Max(0f, FootstepDistance + distanceUntilFootstep);
+        if (clip != null) soundEffects.PlayOneShot(clip, footstepVolume);
     }
 
     private static float Duration(AnimationClip clip) => clip != null ? clip.length : 0.5f;

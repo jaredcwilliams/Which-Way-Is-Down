@@ -21,6 +21,7 @@ Shader "Which Way Is Down/Provided Concrete World"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -76,13 +77,15 @@ Shader "Which Way Is Down/Provided Concrete World"
                 diffuse += mainLight.color * mainLight.distanceAttenuation * mainLight.shadowAttenuation
                            * saturate(dot(normal, mainLight.direction));
                 #if defined(_ADDITIONAL_LIGHTS)
+                    InputData inputData = (InputData)0;
+                    inputData.positionWS = input.positionWS;
+                    inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
                     uint count = GetAdditionalLightsCount();
-                    for (uint i = 0; i < count; ++i)
-                    {
-                        Light light = GetAdditionalLight(i, input.positionWS);
+                    LIGHT_LOOP_BEGIN(count)
+                        Light light = GetAdditionalLight(lightIndex, input.positionWS);
                         diffuse += light.color * light.distanceAttenuation * light.shadowAttenuation
                                    * saturate(dot(normal, light.direction));
-                    }
+                    LIGHT_LOOP_END
                 #endif
                 return half4(MixFog(albedo * diffuse, input.fogFactor), 1);
             }

@@ -16,6 +16,10 @@ public class ObjectiveCube : MonoBehaviour
     [Header("Interaction")]
     [Min(0.1f)] public float interactionDistance = 2.5f;
 
+    [Header("Sound Effects")]
+    [SerializeField] private AudioClip activationSound;
+    [SerializeField, Range(0f, 1f)] private float activationVolume = 0.75f;
+
     [Header("Cube Appearance")]
     public Color inactiveColor = new Color(0.8f, 0.08f, 0.06f);
     public Color activeColor = new Color(0.05f, 0.9f, 0.18f);
@@ -116,6 +120,15 @@ public class ObjectiveCube : MonoBehaviour
         activated = true;
         playerInRange = false;
         ApplyAppearance(cubeRenderer, activeMaterial, activeColor, activeEmissionIntensity);
+        if (activationSound != null)
+        {
+            AudioSource source = gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 0.65f;
+            source.minDistance = 7f;
+            source.dopplerLevel = 0f;
+            source.PlayOneShot(activationSound, activationVolume);
+        }
         Activated?.Invoke(this);
     }
 
