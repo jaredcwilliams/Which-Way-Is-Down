@@ -138,6 +138,16 @@ MonoBehaviour:
   jumpingClip: {fileID: -203655887218126122, guid: c8189409135fad7488fd26de7854dfa5, type: 3}
   impactClip: {fileID: -203655887218126122, guid: e871c883f30ceec4b968638f543bec99, type: 3}
   gettingUpClip: {fileID: -203655887218126122, guid: 85f272632598f214cbe72fa8b5169f79, type: 3}
+  footsteps:
+  - {fileID: 8300000, guid: 1abf3357854e4b7a8cb504803102c595, type: 3}
+  - {fileID: 8300000, guid: 48c22a45195a48538cc5f0476b75f015, type: 3}
+  - {fileID: 8300000, guid: f3662c95aca74fe792bf5c4179c42c56, type: 3}
+  - {fileID: 8300000, guid: 3dcbe175010949568cea966d02b64314, type: 3}
+  - {fileID: 8300000, guid: ce3cbdd194df4c9aa4272f7d860a36d1, type: 3}
+  - {fileID: 8300000, guid: e0f89244265e4c6590e225aedf766b27, type: 3}
+  hardLandingSound: {fileID: 8300000, guid: 0111a46df54d4c23a0474cf5a063cbe3, type: 3}
+  footstepVolume: 0.5
+  hardLandingVolume: 0.75
 --- !u!1001 &8916191557573201425
 PrefabInstance:
   m_ObjectHideFlags: 0

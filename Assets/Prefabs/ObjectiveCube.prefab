@@ -165,6 +165,8 @@ MonoBehaviour:
   activeMaterial: {fileID: 2100000, guid: d67f6831514c749f1a3392d942e175db, type: 2}
   pathMaterial: {fileID: 2100000, guid: b9d67667e071445a0b09f84d48238ed8, type: 2}
   interactionDistance: 2.5
+  activationSound: {fileID: 8300000, guid: bc576b312e8f44499611e025d4ae59ee, type: 3}
+  activationVolume: 0.75
   inactiveColor: {r: 0.8, g: 0.08, b: 0.06, a: 1}
   activeColor: {r: 0.05, g: 0.9, b: 0.18, a: 1}
   inactiveEmissionIntensity: 2

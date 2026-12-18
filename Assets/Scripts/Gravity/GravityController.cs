@@ -12,7 +12,23 @@ public class GravityController : MonoBehaviour
     [Header("Player")]
     public Transform player;
 
+    [Header("Sound Effects")]
+    [SerializeField] private AudioClip rotationSound;
+    [SerializeField, Range(0f, 1f)] private float rotationVolume = 0.45f;
+
     private bool isRotating;
+    private AudioSource rotationAudio;
+
+    private void Awake()
+    {
+        if (rotationSound == null) return;
+
+        rotationAudio = gameObject.AddComponent<AudioSource>();
+        rotationAudio.playOnAwake = false;
+        rotationAudio.clip = rotationSound;
+        rotationAudio.volume = rotationVolume;
+    }
+
 
     private void Update()
     {
@@ -56,6 +72,7 @@ public class GravityController : MonoBehaviour
     private IEnumerator RotateRoomSmoothly(float degrees)
     {
         isRotating = true;
+        if (rotationAudio != null) rotationAudio.Play();
 
         CharacterController characterController =
             player.GetComponent<CharacterController>();

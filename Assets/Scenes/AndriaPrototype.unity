@@ -1268,6 +1268,8 @@ MonoBehaviour:
   rotationAmount: 90
   rotationDuration: 0.6
   player: {fileID: 1965507334}
+  rotationSound: {fileID: 8300000, guid: 090a0f6a36af4b80b81c5087cfc0da6c, type: 3}
+  rotationVolume: 0.45
 --- !u!4 &1242685330
 Transform:
   m_ObjectHideFlags: 0
