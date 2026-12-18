@@ -145,8 +145,10 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 3dcbe175010949568cea966d02b64314, type: 3}
   - {fileID: 8300000, guid: ce3cbdd194df4c9aa4272f7d860a36d1, type: 3}
   - {fileID: 8300000, guid: e0f89244265e4c6590e225aedf766b27, type: 3}
+  jumpSound: {fileID: 8300000, guid: ecac0c2d38734f19953520bdeb36f551, type: 3}
   hardLandingSound: {fileID: 8300000, guid: 0111a46df54d4c23a0474cf5a063cbe3, type: 3}
   footstepVolume: 0.5
+  jumpVolume: 0.65
   hardLandingVolume: 0.75
 --- !u!1001 &8916191557573201425
 PrefabInstance:

@@ -12,11 +12,18 @@ public sealed class GameFlowUI : MonoBehaviour
     public static GameFlowUI Instance { get; private set; }
     public static bool IsPaused => Instance != null && (Instance.paused || Instance.finished);
 
+    [Header("Sound Effects")]
+    [SerializeField] private AudioClip menuClickSound;
+    [SerializeField] private AudioClip levelCompleteSound;
+    [SerializeField, Range(0f, 1f)] private float menuClickVolume = 0.5f;
+    [SerializeField, Range(0f, 1f)] private float levelCompleteVolume = 0.8f;
+
     private readonly Color white = new Color(0.94f, 0.97f, 0.98f);
     private readonly Color muted = new Color(0.53f, 0.61f, 0.65f, 0.7f);
     private readonly Color orange = new Color(1f, 0.73f, 0.03f);
     private readonly Color dark = new Color(0.012f, 0.018f, 0.025f);
     private readonly Color buttonColor = new Color(0.07f, 0.11f, 0.13f);
+    private AudioSource soundEffects;
     private Font font;
     private Button pauseButton;
     private GameObject pausePanel;
@@ -41,17 +48,25 @@ public sealed class GameFlowUI : MonoBehaviour
     private bool finished;
     private bool audioMuted;
 
+    public float MenuClickDuration => audioMuted || menuClickSound == null || menuClickVolume == 0f
+        ? 0f : menuClickSound.length;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Install()
     {
         if (Instance != null) return;
-        DontDestroyOnLoad(new GameObject("Game Flow UI", typeof(GameFlowUI)));
+        var prefab = Resources.Load<GameObject>("GameFlowUI");
+        var host = prefab != null ? Instantiate(prefab) : new GameObject("Game Flow UI", typeof(GameFlowUI));
+        host.name = "Game Flow UI";
+        DontDestroyOnLoad(host);
     }
 
     private void Awake()
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
+        soundEffects = gameObject.AddComponent<AudioSource>();
+        soundEffects.playOnAwake = false;
         font = Resources.Load<Font>("Orbitron-Medium");
         if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         audioMuted = PlayerPrefs.GetInt(AudioPreference, 0) != 0;
@@ -133,6 +148,14 @@ public sealed class GameFlowUI : MonoBehaviour
         completePanel.SetActive(true);
         Time.timeScale = 0f;
         ReleaseControls();
+        if (!audioMuted && levelCompleteSound != null)
+            soundEffects.PlayOneShot(levelCompleteSound, levelCompleteVolume);
+    }
+
+    public void PlayMenuClick()
+    {
+        if (!audioMuted && menuClickSound != null)
+            soundEffects.PlayOneShot(menuClickSound, menuClickVolume);
     }
 
     private void Pause()
@@ -272,6 +295,7 @@ public sealed class GameFlowUI : MonoBehaviour
         Image background = Block(parent, title, buttonColor, min, max);
         Button button = background.gameObject.AddComponent<Button>();
         button.onClick.AddListener(action);
+        button.onClick.AddListener(PlayMenuClick);
         Text label = Label(background.transform, title, 28, white);
         Fill(label.rectTransform);
         return button;

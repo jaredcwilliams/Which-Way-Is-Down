@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -53,6 +54,7 @@ public class MainMenu : MonoBehaviour
     private RectTransform gravityField;
     private RectTransform menuPanel;
     private RectTransform levelPanel;
+    private bool quitting;
 
 #if UNITY_EDITOR
     private void OnValidate()
@@ -66,14 +68,17 @@ public class MainMenu : MonoBehaviour
     {
         if (theme == null) theme = new MenuTheme();
         font = theme.font != null ? theme.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        if (FindAnyObjectByType<Camera>() == null)
+        Camera menuCamera = FindAnyObjectByType<Camera>();
+        if (menuCamera == null)
         {
-            Camera menuCamera = new GameObject("Menu Camera", typeof(Camera)).GetComponent<Camera>();
+            menuCamera = new GameObject("Menu Camera", typeof(Camera)).GetComponent<Camera>();
             menuCamera.transform.SetParent(transform);
             menuCamera.clearFlags = CameraClearFlags.SolidColor;
             menuCamera.backgroundColor = Color.black;
             menuCamera.cullingMask = 0;
         }
+        if (FindAnyObjectByType<AudioListener>() == null)
+            menuCamera.gameObject.AddComponent<AudioListener>();
         if (FindAnyObjectByType<EventSystem>() == null)
         {
             GameObject events = new GameObject("Event System", typeof(EventSystem), typeof(InputSystemUIInputModule));
@@ -200,7 +205,18 @@ public class MainMenu : MonoBehaviour
     private void LoadFirstLevel() { Level level = FirstAvailableLevel(); if (level != null) Load(level); }
     private static void Load(Level level) => SceneManager.LoadScene(level.scenePath);
     private void ShowLevels(bool show) { menuPanel.gameObject.SetActive(!show); levelPanel.gameObject.SetActive(show); }
-    private static void Quit() { Application.Quit(); }
+    private void Quit()
+    {
+        quitting = true;
+        StartCoroutine(QuitAfterClick(GameFlowUI.Instance?.MenuClickDuration ?? 0f));
+    }
+
+    private IEnumerator QuitAfterClick(float delay)
+    {
+        if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+        Application.Quit();
+        quitting = false;
+    }
 
     private static RectTransform Panel(Transform parent, string name)
     {
@@ -314,7 +330,12 @@ public class MainMenu : MonoBehaviour
         colors.pressedColor = accent;
         colors.disabledColor = new Color(0.3f, 0.3f, 0.3f);
         button.colors = colors;
-        button.onClick.AddListener(() => action());
+        button.onClick.AddListener(() =>
+        {
+            if (quitting) return;
+            GameFlowUI.Instance?.PlayMenuClick();
+            action();
+        });
         Text label = Label(image.transform, caption, 28, white, TextAnchor.MiddleCenter);
         SetRect(label.rectTransform, Vector2.zero, Vector2.one);
         return button;

@@ -19,8 +19,10 @@ public class PlayerController : MonoBehaviour
 
     [Header("Sound Effects")]
     [SerializeField] private AudioClip[] footsteps;
+    [SerializeField] private AudioClip jumpSound;
     [SerializeField] private AudioClip hardLandingSound;
     [SerializeField, Range(0f, 1f)] private float footstepVolume = 0.5f;
+    [SerializeField, Range(0f, 1f)] private float jumpVolume = 0.65f;
     [SerializeField, Range(0f, 1f)] private float hardLandingVolume = 0.75f;
 
     private CharacterController controller;
@@ -52,7 +54,7 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
-        if (hardLandingSound != null || (footsteps != null && footsteps.Length > 0))
+        if (jumpSound != null || hardLandingSound != null || (footsteps != null && footsteps.Length > 0))
         {
             soundEffects = gameObject.AddComponent<AudioSource>();
             soundEffects.playOnAwake = false;
@@ -140,13 +142,7 @@ public class PlayerController : MonoBehaviour
         bool jumped = !recovering && Cursor.lockState == CursorLockMode.Locked &&
             !gravitySwitchPending && groundedBefore &&
             Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
-        if (jumped)
-        {
-            verticalSpeed = Mathf.Sqrt(jumpHeight * -2f * gravity);
-            phase = Phase.Jumping;
-            stateEndsAt = Time.time + Duration(jumpingClip);
-            Play("Jumping Up");
-        }
+        if (jumped) StartJump();
         verticalSpeed += gravity * Time.deltaTime;
         Vector3 velocity = moveDirection * moveSpeed;
         velocity.y = verticalSpeed;
@@ -210,6 +206,16 @@ public class PlayerController : MonoBehaviour
             phase = Phase.Locomotion;
             Play("Locomotion");
         }
+    }
+
+    private void StartJump()
+    {
+        verticalSpeed = Mathf.Sqrt(jumpHeight * -2f * gravity);
+        phase = Phase.Jumping;
+        stateEndsAt = Time.time + Duration(jumpingClip);
+        Play("Jumping Up");
+        if (soundEffects != null && jumpSound != null)
+            soundEffects.PlayOneShot(jumpSound, jumpVolume);
     }
 
     private void UpdateFootsteps(float distanceMoved)
